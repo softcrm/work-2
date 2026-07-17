@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>할 일 목록</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-blue-50 min-h-screen py-8">
+    <div class="max-w-2xl mx-auto px-4">
+        <!-- 헤더 -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">할 일 목록</h1>
+            <p class="text-gray-600">오늘의 할 일을 정리해보세요</p>
+        </div>
+
+        <!-- 입력 영역 카드 -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <div class="flex gap-2">
+                <input
+                    type="text"
+                    id="todoInput"
+                    placeholder="새로운 할 일을 입력하세요..."
+                    class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    onkeypress="if(event.key === 'Enter') addTodo()"
+                >
+                <button
+                    onclick="addTodo()"
+                    class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-6 rounded-lg transition duration-200"
+                >
+                    추가
+                </button>
+            </div>
+        </div>
+
+        <!-- 할 일 목록 카드 -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div id="todoList" class="divide-y divide-gray-200">
+                <div class="text-center py-12 text-gray-500">
+                    <p class="text-lg">할 일을 추가해보세요 👇</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 통계 영역 -->
+        <div class="mt-6 grid grid-cols-2 gap-4">
+            <div class="bg-white rounded-lg shadow p-4 text-center">
+                <p class="text-gray-600 text-sm">남은 할 일</p>
+                <p id="remainCount" class="text-3xl font-bold text-purple-600">0</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4 text-center">
+                <p class="text-gray-600 text-sm">완료된 할 일</p>
+                <p id="completeCount" class="text-3xl font-bold text-green-600">0</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let todos = [];
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+
+            if (text === '') {
+                alert('할 일을 입력해주세요!');
+                return;
+            }
+
+            todos.push({
+                id: Date.now(),
+                text: text,
+                completed: false
+            });
+
+            input.value = '';
+            renderTodos();
+        }
+
+        function toggleTodo(id) {
+            todos = todos.map(todo =>
+                todo.id === id ? { ...todo, completed: !todo.completed } : todo
+            );
+            renderTodos();
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            renderTodos();
+        }
+
+        function renderTodos() {
+            const todoList = document.getElementById('todoList');
+
+            if (todos.length === 0) {
+                todoList.innerHTML = '<div class="text-center py-12 text-gray-500"><p class="text-lg">할 일을 추가해보세요 👇</p></div>';
+                document.getElementById('remainCount').textContent = '0';
+                document.getElementById('completeCount').textContent = '0';
+                return;
+            }
+
+            todoList.innerHTML = todos.map(todo => `
+                <div class="flex items-center gap-4 p-4 hover:bg-gray-50 transition">
+                    <input
+                        type="checkbox"
+                        ${todo.completed ? 'checked' : ''}
+                        onchange="toggleTodo(${todo.id})"
+                        class="w-5 h-5 rounded cursor-pointer accent-purple-500"
+                    >
+                    <span class="flex-1 text-lg ${todo.completed ? 'line-through text-gray-400' : 'text-gray-800'}">
+                        ${todo.text}
+                    </span>
+                    <button
+                        onclick="deleteTodo(${todo.id})"
+                        class="bg-red-100 hover:bg-red-200 text-red-600 font-bold py-2 px-3 rounded transition duration-200"
+                    >
+                        삭제
+                    </button>
+                </div>
+            `).join('');
+
+            // 통계 업데이트
+            const completeCount = todos.filter(todo => todo.completed).length;
+            const remainCount = todos.length - completeCount;
+            document.getElementById('remainCount').textContent = remainCount;
+            document.getElementById('completeCount').textContent = completeCount;
+        }
+    </script>
+</body>
+</html>
